@@ -1,0 +1,19 @@
+package com.fitzone.repository;
+
+import com.fitzone.entity.Enums.PaymentStatus;
+import com.fitzone.entity.Payment;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Optional;
+
+public interface PaymentRepository extends JpaRepository<Payment, Long> {
+    Optional<Payment> findByBookingId(Long bookingId);
+    Optional<Payment> findByProviderOrderId(String providerOrderId);
+    List<Payment> findByStatusOrderByCreatedAtDesc(PaymentStatus status);
+
+    @Query("SELECT COALESCE(SUM(p.amount), 0) FROM Payment p WHERE p.status = com.fitzone.entity.Enums.PaymentStatus.PAID")
+    BigDecimal sumConfirmedRevenue();
+}
